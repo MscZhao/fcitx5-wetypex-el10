@@ -26,6 +26,8 @@ jobs:
         run: bash fcitx5-wetypex-el10/el10/build-el10.sh
         env:
           JOBS: '4'
+          # fcitx5-wetypex 的 release 号：同上游版本重编时 +1（当前 11 = 针对 fcitx5 5.1.24 重编）
+          WETYPEX_RELEASE: '11'
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4

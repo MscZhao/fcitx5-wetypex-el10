@@ -66,7 +66,7 @@ cp "$WT_DIR"/specs/*.spec "$RPMTOP/SPECS/"
 cd "$RPMTOP/SOURCES"
 fetch llvm-project-llvmorg-21.1.8.tar.gz https://github.com/llvm/llvm-project/archive/refs/tags/llvmorg-21.1.8.tar.gz
 # 注意：fcitx-im.org 的 tarball 都在各自项目子目录下（/fcitx5/<project>/）
-fetch fcitx5-5.1.23_dict.tar.zst        https://download.fcitx-im.org/fcitx5/fcitx5/fcitx5-5.1.23_dict.tar.zst
+fetch fcitx5-5.1.24_dict.tar.zst        https://download.fcitx-im.org/fcitx5/fcitx5/fcitx5-5.1.24_dict.tar.zst
 fetch fcitx5-qt-5.1.16.tar.zst          https://download.fcitx-im.org/fcitx5/fcitx5-qt/fcitx5-qt-5.1.16.tar.zst
 fetch fcitx5-gtk-5.1.7.tar.zst          https://download.fcitx-im.org/fcitx5/fcitx5-gtk/fcitx5-gtk-5.1.7.tar.zst
 fetch libime-1.1.17_dict.tar.zst        https://download.fcitx-im.org/fcitx5/libime/libime-1.1.17_dict.tar.zst
