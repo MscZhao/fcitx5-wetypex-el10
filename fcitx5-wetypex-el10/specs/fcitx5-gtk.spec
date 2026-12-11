@@ -1,6 +1,6 @@
 # EL10 build of fcitx5-gtk (GTK3/GTK4 input method modules)
 Name:           fcitx5-gtk
-Version:        5.1.7
+Version:        5.1.8
 Release:        1%{?dist}
 Summary:        GTK input method module for fcitx5
 

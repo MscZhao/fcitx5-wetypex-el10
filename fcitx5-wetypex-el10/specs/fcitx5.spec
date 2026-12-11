@@ -1,6 +1,6 @@
 # EL10 build of fcitx5 core (adapted from Fedora packaging)
 Name:           fcitx5
-Version:        5.1.24
+Version:        5.1.25
 Release:        1%{?dist}
 Summary:        Input method framework with addon support
 

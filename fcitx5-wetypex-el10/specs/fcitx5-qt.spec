@@ -1,6 +1,6 @@
 # EL10 build of fcitx5-qt (Qt6-only: platform input context plugin + widgets lib)
 Name:           fcitx5-qt
-Version:        5.1.16
+Version:        5.1.17
 Release:        1%{?dist}
 Summary:        Qt6 input context plugin and library for fcitx5
 

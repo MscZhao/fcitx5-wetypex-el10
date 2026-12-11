@@ -1,6 +1,6 @@
 # EL10 build of libime (input method engine library: pinyin/table/core)
 Name:           libime
-Version:        1.1.17
+Version:        1.1.18
 Release:        1%{?dist}
 Summary:        Input method engine library used by fcitx5
 

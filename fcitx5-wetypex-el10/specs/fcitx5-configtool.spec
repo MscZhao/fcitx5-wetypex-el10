@@ -1,6 +1,6 @@
 # EL10 build of fcitx5-configtool (the real graphical configuration GUI)
 Name:           fcitx5-configtool
-Version:        5.1.16
+Version:        5.1.18
 Release:        1%{?dist}
 Summary:        Graphical configuration tool for fcitx5
 

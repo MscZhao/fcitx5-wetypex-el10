@@ -50,6 +50,20 @@ if [ "${SKIP_DEPS:-0}" != "1" ]; then
   dnf install -y epel-release 2>/dev/null \
     || dnf install -y "https://dl.fedoraproject.org/pub/epel/epel-release-latest-10.noarch.rpm"
   dnf config-manager --set-enabled crb
+  # EPEL 主仓会滚动到为更新版 Qt 编译的包（如 kf6 6.30-2 需 Qt_6.11），与 EL10 自带的 Qt 出现时间差；
+  # 挂一个上一个小版本的 EPEL versioned 存档作兜底（priority=50 让主仓优先，只有主仓解不出的依赖才从存档取），
+  # 并把主仓中"需要新 Qt 的 KDE 系"排除，强制 solver 对这一族走存档。
+  cat > /etc/yum.repos.d/epel-103-archive.repo <<REPODEF
+[epel-103-archive]
+name=EPEL 10.3 archive (fallback for rolling KDE/Qt mismatch)
+baseurl=https://dl.fedoraproject.org/pub/epel/10.3/Everything/x86_64/
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-EPEL-10
+priority=50
+REPODEF
+  grep -q "excludepkgs=kf6-" /etc/yum.repos.d/epel.repo 2>/dev/null || \
+    sed -i "/^\[epel\]/a excludepkgs=kf6-*,libplasma*,kde-*,extra-cmake-modules*" /etc/yum.repos.d/epel.repo
   log "安装构建工具链（clang 取自 EPEL10，21.1.8）"
   dnf install -y gcc-c++ make cmake ninja-build git curl rpm-build createrepo_c \
     zstd python3 python3-pyyaml clang tar xz pkgconf-pkg-config findutils diffutils file
@@ -66,18 +80,18 @@ cp "$WT_DIR"/specs/*.spec "$RPMTOP/SPECS/"
 cd "$RPMTOP/SOURCES"
 fetch llvm-project-llvmorg-21.1.8.tar.gz https://github.com/llvm/llvm-project/archive/refs/tags/llvmorg-21.1.8.tar.gz
 # 注意：fcitx-im.org 的 tarball 都在各自项目子目录下（/fcitx5/<project>/）
-fetch fcitx5-5.1.24_dict.tar.zst        https://download.fcitx-im.org/fcitx5/fcitx5/fcitx5-5.1.24_dict.tar.zst
-fetch fcitx5-qt-5.1.16.tar.zst          https://download.fcitx-im.org/fcitx5/fcitx5-qt/fcitx5-qt-5.1.16.tar.zst
-fetch fcitx5-gtk-5.1.7.tar.zst          https://download.fcitx-im.org/fcitx5/fcitx5-gtk/fcitx5-gtk-5.1.7.tar.zst
-fetch libime-1.1.17_dict.tar.zst        https://download.fcitx-im.org/fcitx5/libime/libime-1.1.17_dict.tar.zst
-fetch fcitx5-configtool-5.1.16.tar.zst  https://download.fcitx-im.org/fcitx5/fcitx5-configtool/fcitx5-configtool-5.1.16.tar.zst
+fetch fcitx5-5.1.25_dict.tar.zst        https://download.fcitx-im.org/fcitx5/fcitx5/fcitx5-5.1.25_dict.tar.zst
+fetch fcitx5-qt-5.1.17.tar.zst          https://download.fcitx-im.org/fcitx5/fcitx5-qt/fcitx5-qt-5.1.17.tar.zst
+fetch fcitx5-gtk-5.1.8.tar.zst          https://download.fcitx-im.org/fcitx5/fcitx5-gtk/fcitx5-gtk-5.1.8.tar.zst
+fetch libime-1.1.18_dict.tar.zst        https://download.fcitx-im.org/fcitx5/libime/libime-1.1.18_dict.tar.zst
+fetch fcitx5-configtool-5.1.18.tar.zst  https://download.fcitx-im.org/fcitx5/fcitx5-configtool/fcitx5-configtool-5.1.18.tar.zst
 
 # xcb-imdkit 无上游发布包：git clone 自制 tarball
-if [ ! -s xcb-imdkit-1.0.9.tar.xz ]; then
-  rm -rf xcb-imdkit-1.0.9
-  git clone --depth 1 --recurse-submodules -b 1.0.9 https://github.com/fcitx/xcb-imdkit xcb-imdkit-1.0.9
-  tar --exclude-vcs --xz -cf xcb-imdkit-1.0.9.tar.xz xcb-imdkit-1.0.9
-  rm -rf xcb-imdkit-1.0.9
+if [ ! -s xcb-imdkit-1.0.11.tar.xz ]; then
+  rm -rf xcb-imdkit-1.0.11
+  git clone --depth 1 --recurse-submodules -b 1.0.11 https://github.com/fcitx/xcb-imdkit xcb-imdkit-1.0.11
+  tar --exclude-vcs --xz -cf xcb-imdkit-1.0.11.tar.xz xcb-imdkit-1.0.11
+  rm -rf xcb-imdkit-1.0.11
 fi
 rm -f llvm-project-llvmorg-21.1.8.tar.gz.asc 2>/dev/null || true
 
@@ -86,7 +100,9 @@ rm -f "$RPMTOP"/RPMS/x86_64/*.rpm "$RPMTOP"/SRPMS/*.rpm 2>/dev/null || true   # 
 CHAIN="xcb-imdkit libcxx fcitx5 fcitx5-qt fcitx5-gtk libime fcitx5-configtool"
 for s in $CHAIN; do
   log "dnf builddep $s"
-  dnf builddep -y "$RPMTOP/SPECS/$s.spec"
+  # --nobest: EPEL 滚动更新偶发 kf6 等 requires 新于 EL10 qt6 的瞬态（如 kf6-kirigami 6.30 需 Qt_6.11_PRIVATE_API），
+  #           取满足 BuildRequires 的可用版本即可，不追最新
+  dnf builddep -y --nobest "$RPMTOP/SPECS/$s.spec"
   log "rpmbuild -ba $s"
   # debug_package %{nil}: CI 不发布 debuginfo，跳过以提速并避免 debuginfo 子包依赖冲突
   if ! rpmbuild --define "_topdir $RPMTOP" --define 'debug_package %{nil}' -ba "$RPMTOP/SPECS/$s.spec" > "$OUT_DIR/logs/$s.log" 2>&1; then

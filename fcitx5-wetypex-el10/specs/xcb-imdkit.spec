@@ -1,7 +1,7 @@
 # EL10 build of fcitx-im xcb-imdkit (adapted from Fedora packaging)
 # Built for the fcitx5-on-EL10 stack, see packaging/el10/README.md
 Name:           xcb-imdkit
-Version:        1.0.9
+Version:        1.0.11
 Release:        1%{?dist}
 Summary:        XIM protocol implementation based on XCB
 
